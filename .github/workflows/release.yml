@@ -1,0 +1,105 @@
+name: Build and release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macOS arm64
+            runner: macos-15
+            command: npm run dist:mac -- --publish never
+            artifacts: dist/*.dmg
+          - platform: Windows x64
+            runner: windows-2025
+            command: npm run dist:win -- --publish never
+            artifacts: dist/*.exe
+          - platform: Linux x64
+            runner: ubuntu-24.04
+            command: npm run dist:linux
+            artifacts: |
+              dist/*.deb
+              dist/*.rpm
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Check tag matches package version
+        run: >-
+          node -e "const expected = 'v' + require('./package.json').version;
+          if (process.env.GITHUB_REF_NAME !== expected) {
+          throw new Error('Expected tag ' + expected);
+          }"
+
+      - name: Install RPM tooling
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm
+
+      - run: npm ci
+
+      - name: Run tests
+        if: runner.os == 'Linux'
+        run: npm test
+
+      - name: Build installers
+        run: ${{ matrix.command }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installers-${{ runner.os }}
+          path: ${{ matrix.artifacts }}
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: installers-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          assets=()
+          for ext in dmg exe deb rpm; do
+            matches=(release-assets/*."$ext")
+            if [[ ${#matches[@]} -ne 1 ]]; then
+              echo "Expected exactly one .$ext installer, found ${#matches[@]}"
+              exit 1
+            fi
+            assets+=("${matches[0]}")
+          done
+
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
+            --verify-tag \
+            --generate-notes \
+            --repo "$GITHUB_REPOSITORY"

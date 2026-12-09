@@ -1,0 +1,73 @@
+{
+  "name": "uterminal",
+  "productName": "UTerminal",
+  "desktopName": "dev.uterminal.app.desktop",
+  "version": "1.0.2",
+  "description": "Cross-platform SSH, Telnet and serial terminal",
+  "main": "electron-dist/main.js",
+  "author": "UTerminal contributors",
+  "license": "MIT",
+  "scripts": {
+    "build:main": "esbuild electron/main.ts electron/preload.ts electron/settings-preload.ts --bundle --platform=node --format=cjs --target=node22 --outdir=electron-dist --external:electron --external:ssh2 --external:serialport",
+    "build:ui": "vite build --config ui/vite.config.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "start": "npm run build && electron .",
+    "test": "node --import tsx --test --test-concurrency=1 tests/core.test.ts tests/ssh.test.ts tests/session-reconnect.test.ts tests/react.test.tsx",
+    "build": "npm run typecheck && npm run build:main && npm run build:ui",
+    "dist": "npm run dist:mac",
+    "dist:mac": "npm run build && electron-builder --mac dmg --arm64 --config.npmRebuild=false",
+    "pack": "npm run build && electron-builder --mac dir --arm64",
+    "dist:win": "npm run build && electron-builder --win nsis --x64 --config.npmRebuild=false",
+    "pack:win": "npm run build && electron-builder --win dir --x64 --config.npmRebuild=false",
+    "dist:linux": "node scripts/package-linux.mjs all",
+    "dist:deb": "node scripts/package-linux.mjs deb",
+    "dist:rpm": "node scripts/package-linux.mjs rpm",
+    "pack:linux": "npm run build && electron-builder --linux dir --x64"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "serialport": "^13.0.0",
+    "ssh2": "^1.17.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.5",
+    "@babel/eslint-parser": "^8.1.5",
+    "@eslint/js": "^10.0.1",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/ssh2": "^1.15.6",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "electron": "^45.2.3",
+    "electron-builder": "^26.18.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.7",
+    "globals": "^17.14.0",
+    "jsdom": "^29.1.1",
+    "prettier": "^3.9.10",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "overrides": {
+    "minimatch@>=7.0.0 <11.0.1": "^11.0.9"
+  },
+  "allowScripts": {
+    "@serialport/bindings-cpp@13.0.0": true,
+    "cpu-features@0.0.10": true,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true,
+    "ssh2@1.17.0": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

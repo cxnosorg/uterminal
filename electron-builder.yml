@@ -1,0 +1,48 @@
+appId: dev.uterminal.app
+directories:
+  output: dist
+files:
+  - 'electron-dist/**/*'
+  - 'renderer-dist/**/*'
+  - package.json
+asarUnpack:
+  - '**/*.node'
+
+mac:
+  category: public.app-category.developer-tools
+  icon: resources/AppIcon.icns
+  identity: '-'
+  artifactName: UTerminal-${version}-macOS-${arch}.${ext}
+  target:
+    - target: dmg
+      arch:
+        - arm64
+dmg:
+  title: UTerminal ${version}
+  contents:
+    - x: 130
+      y: 185
+      type: file
+    - x: 410
+      y: 185
+      type: link
+      path: /Applications
+
+win:
+  target: nsis
+  icon: resources/AppIcon.ico
+  artifactName: UTerminal-${version}-Windows-${arch}.${ext}
+nsis:
+  oneClick: false
+  perMachine: true
+  allowToChangeInstallationDirectory: true
+
+linux:
+  category: Development
+  target:
+    - deb
+    - rpm
+  icon: resources/AppIcon.iconset/icon_256x256.png
+  syncDesktopName: true
+  maintainer: UTerminal contributors
+  artifactName: UTerminal-${version}-Linux-${arch}.${ext}
