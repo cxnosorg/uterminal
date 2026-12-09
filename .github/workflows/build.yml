@@ -17,7 +17,7 @@ jobs:
       matrix:
         include:
           - platform: macOS arm64
-            runner: macos-15
+            runner: macos-26
             command: npm run dist:mac -- --publish never
             artifacts: dist/*.dmg
           - platform: Windows x64
