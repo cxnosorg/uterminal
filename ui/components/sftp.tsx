@@ -3,8 +3,13 @@ import type { RemoteFile, RemoteListing } from '../../shared/ipc';
 import type { SessionStore, SessionTab, SessionView } from '../session-store';
 import { Icon } from './icons';
 import { Modal } from './modal';
-import { formatSize } from '../lib/format';
+import { formatDate, formatSize } from '../lib/format';
 import type { MenuState } from './menu.types';
+
+function fileTooltip(file: RemoteFile): string {
+  if (file.isDirectory) return '';
+  return [file.name, formatSize(file.size), formatDate(file.mtime)].filter(Boolean).join('\n');
+}
 
 export function SftpPanel({
   tab,
@@ -189,6 +194,7 @@ export function SftpPanel({
           .map((file) => (
             <button
               key={file.path}
+              title={fileTooltip(file) || undefined}
               className={'file-row' + (selected?.path === file.path ? ' selected' : '')}
               onClick={() => setSelected(file)}
               onDoubleClick={() => {

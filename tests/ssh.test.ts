@@ -630,14 +630,14 @@ test('SFTP lists directory symlinks as folders and keeps broken links visible', 
     },
     readdir(remotePath, callback) {
       callback(null, remotePath === '/remote/real-dir' ? [] : [
-        { filename: 'link-dir', attrs: { mode: 0o120777, size: 8 } },
-        { filename: 'link-file', attrs: { mode: 0o120777, size: 9 } },
+        { filename: 'link-dir', attrs: { mode: 0o120777, size: 8, mtime: new Date(1700000000000) } },
+        { filename: 'link-file', attrs: { mode: 0o120777, size: 9, mtime: new Date(1700000001000) } },
         { filename: 'broken-link', attrs: { mode: 0o120777, size: 11 } }
       ]);
     },
     stat(remotePath, callback) {
-      if (remotePath === '/remote/link-dir') callback(null, { mode: 0o040755, size: 0 });
-      else if (remotePath === '/remote/link-file') callback(null, { mode: 0o100644, size: 42 });
+      if (remotePath === '/remote/link-dir') callback(null, { mode: 0o040755, size: 0, mtime: new Date(1700000002000) });
+      else if (remotePath === '/remote/link-file') callback(null, { mode: 0o100644, size: 42, mtime: new Date(1700000003000) });
       else callback(new Error('No such file'));
     }
   };
@@ -656,5 +656,7 @@ test('SFTP lists directory symlinks as folders and keeps broken links visible', 
     ['link-file', false, true]
   ]);
   assert.equal(listing.files.find(({ name }) => name === 'link-file')?.size, 42);
+  assert.equal(listing.files.find(({ name }) => name === 'link-file')?.mtime, 1700000003000);
+  assert.equal(listing.files.find(({ name }) => name === 'broken-link')?.mtime, undefined);
   assert.equal((await sessions.list('symlinks', listing.files[0].path)).path, '/remote/real-dir');
 });

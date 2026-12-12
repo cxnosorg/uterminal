@@ -2,7 +2,7 @@
   "name": "uterminal",
   "productName": "UTerminal",
   "desktopName": "dev.uterminal.app.desktop",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Cross-platform SSH, Telnet and serial terminal",
   "main": "electron-dist/main.js",
   "author": "UTerminal contributors",

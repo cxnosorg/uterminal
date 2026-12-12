@@ -8,6 +8,7 @@ export interface RemoteFile {
   isDirectory: boolean;
   isSymlink: boolean;
   size: number;
+  mtime?: number;
 }
 export interface RemoteListing {
   path: string;

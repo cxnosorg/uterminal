@@ -443,7 +443,8 @@ export class SessionManager {
           path: remoteFilePath,
           isDirectory: Boolean(attrs.mode & 0o040000),
           isSymlink,
-          size: attrs.size || 0
+          size: attrs.size || 0,
+          mtime: attrs.mtime instanceof Date ? attrs.mtime.getTime() : undefined
         };
       }));
     files.sort((a, b) => Number(b.isDirectory) - Number(a.isDirectory) || a.name.localeCompare(b.name));
