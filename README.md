@@ -12,22 +12,22 @@ A cross-platform SSH, Telnet, and serial terminal built with Electron, React fun
 
 ## 1. Quick start
 
-Requires Node.js 22+ and npm. Build on the target operating system because serial ports use native modules.
+Requires Node.js 22+ and Yarn. Build on the target operating system because serial ports use native modules.
 
 ```bash
-npm install
-npm run start
+yarn
+yarn start
 ```
 
 Search terminal output from the sidebar's search button, with `Ctrl+F` on Windows and Linux, or with `Command+F` on macOS.
 
 ## 2. Build and package
 
-| Platform              | Installer            | Unpacked app         |
-| --------------------- | -------------------- | -------------------- |
-| macOS (Apple Silicon) | `npm run dist:mac`   | `npm run pack`       |
-| Windows (x64)         | `npm run dist:win`   | `npm run pack:win`   |
-| Linux (x64)           | `npm run dist:linux` | `npm run pack:linux` |
+| Platform              | Installer          | Unpacked app       |
+| --------------------- | ------------------ | ------------------ |
+| macOS (Apple Silicon) | `yarn dist:mac`    | `yarn pack`        |
+| Windows (x64)         | `yarn dist:win`    | `yarn pack:win`    |
+| Linux (x64)           | `yarn dist:linux`  | `yarn pack:linux`  |
 
 ## 3. GNS3 desktop console
 

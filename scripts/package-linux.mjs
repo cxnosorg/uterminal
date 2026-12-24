@@ -26,7 +26,7 @@ function run(command, args) {
   if (result.status !== 0) process.exit(result.status || 1);
 }
 
-run('npm', ['run', 'build']);
+run('yarn', ['build']);
 run(process.execPath, [
   path.resolve('node_modules/electron-builder/cli.js'),
   '--linux',

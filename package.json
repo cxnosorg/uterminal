@@ -14,24 +14,24 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "start": "npm run build && electron .",
+    "start": "yarn build && electron .",
     "test": "node --import tsx --test --test-concurrency=1 tests/core.test.ts tests/ssh.test.ts tests/session-reconnect.test.ts tests/react.test.tsx",
-    "build": "npm run typecheck && npm run build:main && npm run build:ui",
-    "dist": "npm run dist:mac",
-    "dist:mac": "npm run build && electron-builder --mac dmg --arm64 --config.npmRebuild=false",
-    "pack": "npm run build && electron-builder --mac dir --arm64",
-    "dist:win": "npm run build && electron-builder --win nsis --x64 --config.npmRebuild=false",
-    "pack:win": "npm run build && electron-builder --win dir --x64 --config.npmRebuild=false",
+    "build": "yarn typecheck && yarn build:main && yarn build:ui",
+    "dist": "yarn dist:mac",
+    "dist:mac": "yarn build && electron-builder --mac dmg --arm64 --config.npmRebuild=false",
+    "pack": "yarn build && electron-builder --mac dir --arm64",
+    "dist:win": "yarn build && electron-builder --win nsis --x64 --config.npmRebuild=false",
+    "pack:win": "yarn build && electron-builder --win dir --x64 --config.npmRebuild=false",
     "dist:linux": "node scripts/package-linux.mjs all",
     "dist:deb": "node scripts/package-linux.mjs deb",
     "dist:rpm": "node scripts/package-linux.mjs rpm",
-    "pack:linux": "npm run build && electron-builder --linux dir --x64"
+    "pack:linux": "yarn build && electron-builder --linux dir --x64"
   },
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "serialport": "^13.0.0",
-    "ssh2": "^1.17.0"
+    "ssh2": "^2.0.0"
   },
   "devDependencies": {
     "@babel/core": "^8.1.5",
@@ -53,21 +53,15 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.14.0",
-    "jsdom": "^29.1.1",
+    "jsdom": "^31.3.0",
     "prettier": "^3.9.10",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   },
-  "overrides": {
-    "minimatch@>=7.0.0 <11.0.1": "^11.0.9"
+  "resolutions": {
+    "**/@electron/universal/minimatch": "^11.0.9",
+    "**/app-builder-lib/minimatch": "^11.0.9"
   },
-  "allowScripts": {
-    "@serialport/bindings-cpp@13.0.0": true,
-    "cpu-features@0.0.10": true,
-    "esbuild@0.28.2": true,
-    "fsevents@2.3.3": true,
-    "ssh2@1.17.0": true,
-    "electron-winstaller@5.4.0": true
-  }
+  "packageManager": "yarn@1.22.22"
 }
